@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<!-- saved from url=(0060)file:///C:/Users/Stephen%20Ebaugh/Downloads/run-tracker.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>RUN LOG</title>
+<link href="./index_files/css2" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #141414;
+    --card: #1c1c1c;
+    --border: #2a2a2a;
+    --accent: #e8ff47;
+    --accent-dim: rgba(232,255,71,0.12);
+    --text: #f0f0f0;
+    --muted: #666;
+    --danger: #ff4747;
+    --radius: 16px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100svh;
+    max-width: 480px;
+    margin: 0 auto;
+    padding-bottom: 100px;
+  }
+
+  /* HEADER */
+  .header {
+    padding: 52px 24px 20px;
+    position: relative;
+  }
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 48px;
+    letter-spacing: 4px;
+    line-height: 1;
+    color: var(--text);
+  }
+  .logo span { color: var(--accent); }
+
+  .streak-badge {
+    background: var(--accent-dim);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    padding: 6px 14px;
+    border-radius: 40px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* STATS ROW */
+  .stats-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+    padding: 0 24px 24px;
+  }
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 12px;
+    text-align: center;
+  }
+  .stat-value {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    color: var(--accent);
+    letter-spacing: 1px;
+    line-height: 1;
+  }
+  .stat-label {
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-top: 4px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* ADD RUN SECTION */
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 0 24px 12px;
+  }
+
+  .add-card {
+    margin: 0 16px 24px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .add-card-inner {
+    padding: 20px;
+  }
+
+  .input-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .input-group label {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    font-family: 'DM Mono', monospace;
+  }
+  .input-group input, .input-group select, .input-group textarea {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px; /* prevents zoom on iOS */
+    padding: 12px 14px;
+    outline: none;
+    transition: border-color 0.2s;
+    width: 100%;
+    appearance: none;
+  }
+  .input-group input:focus, .input-group select:focus, .input-group textarea:focus {
+    border-color: var(--accent);
+  }
+  .input-group textarea {
+    resize: none;
+    height: 72px;
+    font-size: 15px;
+  }
+  .input-group select option { background: #1c1c1c; }
+
+  .full-row { grid-column: 1 / -1; }
+
+  .add-btn {
+    width: 100%;
+    background: var(--accent);
+    color: #0a0a0a;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 3px;
+    border: none;
+    border-radius: 12px;
+    padding: 16px;
+    cursor: pointer;
+    transition: transform 0.1s, opacity 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+  .add-btn:active { transform: scale(0.97); opacity: 0.85; }
+  .add-btn svg { width: 20px; height: 20px; }
+
+  /* RUN LOG */
+  .runs-list {
+    padding: 0 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .run-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    position: relative;
+    overflow: hidden;
+    animation: slideIn 0.3s ease forwards;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .run-item::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--accent);
+    border-radius: 0 2px 2px 0;
+  }
+
+  .run-miles {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    color: var(--accent);
+    letter-spacing: 1px;
+    line-height: 1;
+    min-width: 64px;
+    text-align: center;
+  }
+  .run-miles-unit {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    text-align: center;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .run-info {
+    flex: 1;
+    min-width: 0;
+  }
+  .run-date {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--text);
+    font-weight: 500;
+    letter-spacing: 0.5px;
+  }
+  .run-type {
+    display: inline-block;
+    margin-top: 4px;
+    font-size: 11px;
+    color: var(--accent);
+    background: var(--accent-dim);
+    border-radius: 4px;
+    padding: 2px 8px;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.5px;
+  }
+  .run-note {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .run-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+  }
+
+  .run-pace {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .run-pace-label {
+    font-size: 10px;
+    color: var(--muted);
+    text-align: right;
+  }
+
+  .delete-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s, color 0.15s;
+    flex-shrink: 0;
+  }
+  .delete-btn:active { background: rgba(255,71,71,0.1); color: var(--danger); border-color: var(--danger); }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center;
+    padding: 48px 24px;
+    color: var(--muted);
+  }
+  .empty-icon {
+    font-size: 48px;
+    margin-bottom: 12px;
+  }
+  .empty-state h3 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 24px;
+    color: #333;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+  }
+  .empty-state p { font-size: 14px; }
+
+  /* FILTER TABS */
+  .filter-bar {
+    display: flex;
+    gap: 8px;
+    padding: 0 16px 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .filter-bar::-webkit-scrollbar { display: none; }
+  .filter-tab {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 1px;
+    padding: 8px 16px;
+    border-radius: 40px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s;
+    flex-shrink: 0;
+  }
+  .filter-tab.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #0a0a0a;
+  }
+
+  /* DIVIDER */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 4px 24px 24px;
+  }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--accent);
+    color: #0a0a0a;
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 12px 24px;
+    border-radius: 40px;
+    letter-spacing: 1px;
+    transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    z-index: 999;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* WEEK CHART */
+  .week-chart {
+    margin: 0 16px 24px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+  }
+  .week-chart-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 14px;
+  }
+  .bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    height: 60px;
+  }
+  .bar-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    height: 100%;
+    justify-content: flex-end;
+  }
+  .bar {
+    width: 100%;
+    background: var(--accent);
+    border-radius: 4px 4px 0 0;
+    min-height: 3px;
+    transition: height 0.5s cubic-bezier(0.34,1.56,0.64,1);
+    opacity: 0.85;
+  }
+  .bar.empty { background: var(--border); opacity: 1; }
+  .bar-day {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .bar-day.today { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div class="logo">RUN<span>LOG</span></div>
+    <div class="streak-badge" id="streakBadge">🔥 <span id="streakNum">0</span> DAY</div>
+  </div>
+</div>
+
+<div class="stats-row">
+  <div class="stat-card">
+    <div class="stat-value" id="totalMiles">0.0</div>
+    <div class="stat-label">Total Mi</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value" id="totalRuns">0</div>
+    <div class="stat-label">Runs</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value" id="avgMiles">0.0</div>
+    <div class="stat-label">Avg Mi</div>
+  </div>
+</div>
+
+<!-- WEEK CHART -->
+<div class="week-chart">
+  <div class="week-chart-label">This Week</div>
+  <div class="bars" id="weekBars">
+      <div class="bar-col">
+        <div class="bar empty" style="height:4%"></div>
+        <div class="bar-day today">SUN</div>
+      </div>
+      <div class="bar-col">
+        <div class="bar empty" style="height:4%"></div>
+        <div class="bar-day ">MON</div>
+      </div>
+      <div class="bar-col">
+        <div class="bar empty" style="height:4%"></div>
+        <div class="bar-day ">TUE</div>
+      </div>
+      <div class="bar-col">
+        <div class="bar empty" style="height:4%"></div>
+        <div class="bar-day ">WED</div>
+      </div>
+      <div class="bar-col">
+        <div class="bar empty" style="height:4%"></div>
+        <div class="bar-day ">THU</div>
+      </div>
+      <div class="bar-col">
+        <div class="bar empty" style="height:4%"></div>
+        <div class="bar-day ">FRI</div>
+      </div>
+      <div class="bar-col">
+        <div class="bar empty" style="height:4%"></div>
+        <div class="bar-day ">SAT</div>
+      </div></div>
+</div>
+
+<!-- ADD RUN -->
+<div class="section-label">// Log a Run</div>
+<div class="add-card">
+  <div class="add-card-inner">
+    <div class="input-row">
+      <div class="input-group">
+        <label>Date</label>
+        <input type="date" id="runDate">
+      </div>
+      <div class="input-group">
+        <label>Miles</label>
+        <input type="number" id="runMiles" placeholder="3.1" step="0.01" min="0.01" max="200" inputmode="decimal">
+      </div>
+    </div>
+    <div class="input-row">
+      <div class="input-group">
+        <label>Type</label>
+        <select id="runType">
+          <option value="Easy">Easy</option>
+          <option value="Tempo">Tempo</option>
+          <option value="Long Run">Long Run</option>
+          <option value="Race">Race</option>
+          <option value="Intervals">Intervals</option>
+          <option value="Recovery">Recovery</option>
+        </select>
+      </div>
+      <div class="input-group">
+        <label>Duration (min)</label>
+        <input type="number" id="runDuration" placeholder="30" min="1" max="600" inputmode="numeric">
+      </div>
+    </div>
+    <div class="input-row">
+      <div class="input-group full-row">
+        <label>Notes (optional)</label>
+        <textarea id="runNote" placeholder="How&#39;d it feel?"></textarea>
+      </div>
+    </div>
+    <button class="add-btn" onclick="addRun()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+        <line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line>
+      </svg>
+      LOG RUN
+    </button>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- FILTER -->
+<div class="section-label">// Run History</div>
+<div class="filter-bar">
+  <div class="filter-tab active" onclick="setFilter(&#39;all&#39;, this)">ALL</div>
+  <div class="filter-tab" onclick="setFilter(&#39;Easy&#39;, this)">EASY</div>
+  <div class="filter-tab" onclick="setFilter(&#39;Tempo&#39;, this)">TEMPO</div>
+  <div class="filter-tab" onclick="setFilter(&#39;Long Run&#39;, this)">LONG</div>
+  <div class="filter-tab" onclick="setFilter(&#39;Race&#39;, this)">RACE</div>
+  <div class="filter-tab" onclick="setFilter(&#39;Intervals&#39;, this)">INTERVALS</div>
+  <div class="filter-tab" onclick="setFilter(&#39;Recovery&#39;, this)">RECOVERY</div>
+</div>
+
+<div class="runs-list" id="runsList"><div class="empty-state"><div class="empty-icon">👟</div><h3>NO RUNS YET</h3><p>Log your first run above.</p></div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = 'runlog_v2';
+let runs = [];
+let activeFilter = 'all';
+
+function load() {
+  try { runs = JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; } catch(e) { runs = []; }
+}
+function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(runs)); }
+
+function formatDate(str) {
+  const [y, m, d] = str.split('-');
+  const date = new Date(y, m-1, d);
+  return date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+}
+
+function calcPace(miles, mins) {
+  if (!miles || !mins) return null;
+  const pace = mins / miles;
+  const m = Math.floor(pace);
+  const s = Math.round((pace - m) * 60).toString().padStart(2, '0');
+  return `${m}:${s}`;
+}
+
+function addRun() {
+  const date = document.getElementById('runDate').value;
+  const miles = parseFloat(document.getElementById('runMiles').value);
+  const type = document.getElementById('runType').value;
+  const duration = parseInt(document.getElementById('runDuration').value) || null;
+  const note = document.getElementById('runNote').value.trim();
+
+  if (!date) { showToast('Pick a date!'); return; }
+  if (!miles || miles <= 0) { showToast('Enter miles!'); return; }
+
+  const run = { id: Date.now(), date, miles, type, duration, note };
+  runs.unshift(run);
+  save();
+  render();
+
+  document.getElementById('runMiles').value = '';
+  document.getElementById('runDuration').value = '';
+  document.getElementById('runNote').value = '';
+  showToast('Run logged! 🔥');
+}
+
+function deleteRun(id) {
+  runs = runs.filter(r => r.id !== id);
+  save();
+  render();
+  showToast('Run deleted');
+}
+
+function setFilter(f, el) {
+  activeFilter = f;
+  document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  render();
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+function updateStats() {
+  const total = runs.reduce((s, r) => s + r.miles, 0);
+  const avg = runs.length ? total / runs.length : 0;
+  document.getElementById('totalMiles').textContent = total.toFixed(1);
+  document.getElementById('totalRuns').textContent = runs.length;
+  document.getElementById('avgMiles').textContent = avg.toFixed(1);
+
+  // Streak
+  const dates = [...new Set(runs.map(r => r.date))].sort().reverse();
+  let streak = 0;
+  const today = new Date();
+  for (let i = 0; i < dates.length; i++) {
+    const d = new Date(dates[i] + 'T12:00:00');
+    const diff = Math.round((today - d) / 86400000);
+    if (diff === i || diff === i + 1) streak++;
+    else break;
+  }
+  document.getElementById('streakNum').textContent = streak;
+}
+
+function updateWeekChart() {
+  const days = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
+  const today = new Date();
+  const todayIdx = today.getDay();
+
+  const weekMiles = Array(7).fill(0);
+  runs.forEach(r => {
+    const d = new Date(r.date + 'T12:00:00');
+    const diff = Math.round((today - d) / 86400000);
+    if (diff >= 0 && diff < 7) {
+      const idx = (todayIdx - diff + 7) % 7;
+      weekMiles[idx] += r.miles;
+    }
+  });
+
+  const max = Math.max(...weekMiles, 1);
+  const barsEl = document.getElementById('weekBars');
+  barsEl.innerHTML = '';
+
+  for (let i = 0; i < 7; i++) {
+    const isToday = i === todayIdx;
+    const label = days[i];
+    const pct = (weekMiles[i] / max) * 100;
+    barsEl.innerHTML += `
+      <div class="bar-col">
+        <div class="bar ${weekMiles[i] === 0 ? 'empty' : ''}" style="height:${weekMiles[i] === 0 ? 4 : pct}%"></div>
+        <div class="bar-day ${isToday ? 'today' : ''}">${label}</div>
+      </div>`;
+  }
+}
+
+function render() {
+  updateStats();
+  updateWeekChart();
+
+  const filtered = activeFilter === 'all' ? runs : runs.filter(r => r.type === activeFilter);
+  const list = document.getElementById('runsList');
+
+  if (filtered.length === 0) {
+    list.innerHTML = `<div class="empty-state"><div class="empty-icon">👟</div><h3>NO RUNS YET</h3><p>${activeFilter === 'all' ? 'Log your first run above.' : 'No ' + activeFilter + ' runs logged.'}</p></div>`;
+    return;
+  }
+
+  list.innerHTML = filtered.map(r => {
+    const pace = calcPace(r.miles, r.duration);
+    return `
+      <div class="run-item">
+        <div>
+          <div class="run-miles">${r.miles.toFixed(1)}</div>
+          <div class="run-miles-unit">miles</div>
+        </div>
+        <div class="run-info">
+          <div class="run-date">${formatDate(r.date)}</div>
+          <div class="run-type">${r.type}</div>
+          ${r.note ? `<div class="run-note">${r.note}</div>` : ''}
+        </div>
+        <div class="run-meta">
+          ${pace ? `<div class="run-pace">${pace}</div><div class="run-pace-label">min/mi</div>` : (r.duration ? `<div class="run-pace">${r.duration}m</div><div class="run-pace-label">duration</div>` : '')}
+          <button class="delete-btn" onclick="deleteRun(${r.id})" aria-label="Delete">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/>
+            </svg>
+          </button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// Set today's date as default
+document.getElementById('runDate').valueAsDate = new Date();
+
+load();
+render();
+</script>
+
+
+</body></html>
